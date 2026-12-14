@@ -1,0 +1,11 @@
+country,cells,expected,expected_never_mined,observed_2025,observed_2025_never_mined
+Brazil,199640,1733.9,228.9,1280,175
+Guyana,8433,615.5,44.0,560,41
+Suriname,5797,300.2,13.0,307,14
+Peru,38422,271.9,24.6,262,38
+Venezuela,18647,271.8,43.7,254,44
+France,3326,118.7,16.8,89,10
+Bolivia,28546,57.8,14.8,37,10
+Ecuador,5208,40.0,7.5,71,18
+Colombia,20083,10.4,4.3,5,4
+none,1378,2.4,1.0,1,1

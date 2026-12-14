@@ -1,0 +1,2 @@
+test year,PR-AUC model,PR-AUC distance,"PR-AUC model, never-mined","PR-AUC distance, never-mined",recall top 1% model,recall top 1% distance,predicted cells with new mining,observed cells with new mining
+t=2024 (new mining in 2025),0.6781452532468243,0.4962990652086362,0.0794323221294976,0.04271169107328917,0.6866713189113748,0.586880669923238,3120.476,2866

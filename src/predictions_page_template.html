@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where new mining is likely in 2027: Amazon basin forecast</title>
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --grid: #e7e7e7;
+    --area: #f1f1f1; --border: #c9c9c9;
+    --s1: #84b9f3; --s2: #338ced; --s3: #1b64be; --s4: #0e3d7e;
+    --forecast: #257de0; --observed: #f47230;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --grid: #303030;
+      --area: #222222; --border: #4a4a4a;
+      --s1: #1757ac; --s2: #2370cd; --s3: #519ced; --s4: #b6d5f8;
+      --forecast: #338ced; --observed: #e76624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 6px; font-weight: 650; }
+  h2 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
+  .sub { color: var(--ink-2); margin: 0 0 24px; max-width: 760px; }
+  .card { background: var(--surface); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .tile { background: var(--surface); border-radius: 10px; padding: 16px 20px; }
+  .tile .k { color: var(--ink-2); font-size: 13px; }
+  .tile .v { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  .tile .n { color: var(--ink-2); font-size: 12.5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { all: unset; cursor: pointer; padding: 6px 12px; font-size: 13px; color: var(--ink-2); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .seg button:focus-visible { outline: 2px solid var(--forecast); outline-offset: -2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .mapwrap { position: relative; }
+  canvas { display: block; width: 100%; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface);
+         font-size: 12.5px; padding: 8px 10px; border-radius: 6px; white-space: nowrap; display: none; z-index: 2;
+         box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .tip b { font-weight: 600; }
+  .bars { display: grid; grid-template-columns: 110px 1fr; row-gap: 10px; column-gap: 12px; align-items: center; }
+  .bars .lab { font-size: 13px; text-align: right; }
+  .bars .track { position: relative; display: grid; row-gap: 2px; }
+  .bar { height: 10px; border-radius: 0 4px 4px 0; position: relative; min-width: 2px; }
+  .bar .val { position: absolute; left: calc(100% + 6px); top: -3px; font-size: 11.5px; color: var(--ink-2);
+              font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .axisnote { font-size: 12px; color: var(--ink-2); margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  th { color: var(--ink-2); font-weight: 500; }
+  td.num, th.num { text-align: right; }
+  details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; margin-top: 12px; }
+  .notes { color: var(--ink-2); font-size: 13px; }
+  .notes li { margin-bottom: 6px; }
+  a { color: var(--forecast); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Where new gold mining is likely in 2027</h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <h2>Chance of new mining in 2027, by 5 km cell</h2>
+        <div class="legend" id="maplegend"></div>
+      </div>
+      <div class="seg" role="group" aria-label="Cells shown">
+        <button type="button" data-view="all" aria-pressed="true">All cells</button>
+        <button type="button" data-view="nm" aria-pressed="false">Never-mined cells</button>
+      </div>
+    </div>
+    <div class="mapwrap" id="mapwrap">
+      <canvas id="map" aria-label="Map of the Amazon basin with cells shaded by forecast chance of new mining in 2027"></canvas>
+      <div class="tip" id="tip"></div>
+    </div>
+    <p class="axisnote" id="mapnote"></p>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <h2 id="barstitle"></h2>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--forecast)"></i>Forecast 2027</span>
+          <span><i class="sw" style="background:var(--observed)"></i>Observed 2025</span>
+        </div>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <details><summary>Show as table</summary><table id="ctable"></table></details>
+  </section>
+
+  <section class="card">
+    <h2>Top 25 never-mined cells</h2>
+    <p class="axisnote" style="margin-top:0">Cells with no mining detected yet, ranked by forecast chance. Coordinates are cell centers.</p>
+    <table id="toptable"></table>
+  </section>
+
+  <section class="card notes">
+    <h2 style="color:var(--ink)">How to read this</h2>
+    <ul id="notes"></ul>
+  </section>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const S = D.stats;
+const fmt = n => n.toLocaleString("en-US");
+const pct = p => (p >= 0.995 ? ">99" : p < 0.01 ? "<1" : Math.round(p * 100)) + "%";
+
+document.getElementById("sub").textContent =
+  `Forecast for every 5 km × 5 km cell of the area mapped by Amazon Mining Watch (9 countries, ${fmt(S.cells_total)} cells). ` +
+  `“New mining” means a mining detection first appears in the cell during 2027. Based on detections up to ${S.through.replace(/^Q(\d)(\d\d)$/, "Q$1 20$2")}.`;
+
+document.getElementById("tiles").innerHTML = [
+  ["Cells expected to get new mining in 2027", fmt(S.expected), `${fmt(S.observed_2025)} cells got new mining in 2025`],
+  ["…of which in never-mined cells", fmt(S.expected_nm), "Places with no mining detected yet: the hard part to forecast"],
+  ["New mining caught in the top 1% of cells", S.recall_model + "%", `Back-test on 2025; distance to existing mining alone: ${S.recall_dist}%`],
+].map(([k, v, n]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+
+/* ---------- map ---------- */
+const BINS = [[0.01, "1–5%", "--s1"], [0.05, "5–20%", "--s2"], [0.2, "20–50%", "--s3"], [0.5, "50% or more", "--s4"]];
+document.getElementById("maplegend").innerHTML = BINS.map(b =>
+  `<span><i class="sw" style="background:var(${b[2]})"></i>${b[1]}</span>`).join("") +
+  `<span style="color:var(--ink-2)">Under 1%: not drawn</span>`;
+
+const cells = [];
+for (let i = 0; i < D.cells.length; i += 5) {
+  const [lon, lat, p, mined, dist] = D.cells.slice(i, i + 5);
+  cells.push({ lon: lon / 100, lat: lat / 100, p: p / 1000, mined, dist: dist / 10 });
+}
+let view = "all";
+const canvas = document.getElementById("map"), wrap = document.getElementById("mapwrap"), tip = document.getElementById("tip");
+const [bx0, by0, bx1, by1] = D.bounds, kx = Math.cos(((by0 + by1) / 2) * Math.PI / 180);
+let W = 0, H = 0, scale = 1, screen = [];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const proj = (lon, lat) => [(lon - bx0) * kx * scale, (by1 - lat) * scale];
+
+function draw() {
+  W = wrap.clientWidth; scale = W / ((bx1 - bx0) * kx); H = Math.round((by1 - by0) * scale);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.height = H + "px";
+  const c = canvas.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const path = (r) => { c.beginPath(); for (let i = 0; i < r.length; i += 2) { const [x, y] = proj(r[i], r[i + 1]); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); };
+  c.fillStyle = css("--area"); D.area.forEach(r => { path(r); c.fill(); });
+  c.strokeStyle = css("--border"); c.lineWidth = 0.75; D.borders.forEach(r => { path(r); c.stroke(); });
+  const cols = BINS.map(b => css(b[2]));
+  const sz = Math.max(2, 0.045 * scale * kx);
+  screen = [];
+  for (const d of cells) {
+    if (view === "nm" && d.mined) continue;
+    const bi = d.p >= 0.5 ? 3 : d.p >= 0.2 ? 2 : d.p >= 0.05 ? 1 : 0;
+    const [x, y] = proj(d.lon, d.lat);
+    c.fillStyle = cols[bi]; c.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    screen.push([x, y, d]);
+  }
+  const shown = screen.length;
+  document.getElementById("mapnote").textContent =
+    `${fmt(shown)} cells with a forecast chance of 1% or more are shown` +
+    (view === "nm" ? " (never-mined cells only)." : `; ${fmt(cells.filter(d => d.mined).length)} of them already have mining.`) +
+    " Grey area: the region Amazon Mining Watch maps. Hover a cell for details.";
+}
+
+canvas.addEventListener("mousemove", e => {
+  const r = canvas.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let best = null, bd = 64;
+  for (const s of screen) { const d2 = (s[0] - mx) ** 2 + (s[1] - my) ** 2; if (d2 < bd || (d2 === bd && best && s[2].p > best[2].p)) { bd = d2; best = s; } }
+  if (!best) { tip.style.display = "none"; return; }
+  const d = best[2];
+  tip.innerHTML = `<b>${pct(d.p)}</b> chance of new mining in 2027<br>` +
+    (d.mined ? "Mining already detected in this cell" : `Never mined · nearest mining ${d.dist.toFixed(1)} km`) +
+    `<br><span style="opacity:.75">${d.lat.toFixed(2)}, ${d.lon.toFixed(2)}</span>`;
+  tip.style.display = "block";
+  const tx = Math.min(best[0] + 12, W - tip.offsetWidth - 4), ty = best[1] + 12 + tip.offsetHeight > H ? best[1] - tip.offsetHeight - 10 : best[1] + 12;
+  tip.style.left = tx + "px"; tip.style.top = ty + "px";
+});
+canvas.addEventListener("mouseleave", () => tip.style.display = "none");
+
+/* ---------- bars ---------- */
+function bars() {
+  const nm = view === "nm";
+  document.getElementById("barstitle").textContent = nm
+    ? "Never-mined cells getting new mining, by country" : "Cells getting new mining, by country";
+  const rows = D.countries.map(c => ({ name: c.name, f: nm ? c.expected_nm : c.expected, o: nm ? c.observed_nm : c.observed }))
+    .sort((a, b) => b.f - a.f);
+  const max = Math.max(...rows.map(r => Math.max(r.f, r.o)));
+  document.getElementById("bars").innerHTML = rows.map(r => `
+    <div class="lab">${r.name}</div>
+    <div class="track" title="${r.name}: forecast 2027 ${fmt(r.f)}, observed 2025 ${fmt(r.o)}">
+      <div class="bar" style="width:calc((100% - 48px) * ${r.f / max});background:var(--forecast)"><span class="val">${fmt(r.f)}</span></div>
+      <div class="bar" style="width:calc((100% - 48px) * ${r.o / max});background:var(--observed)"><span class="val">${fmt(r.o)}</span></div>
+    </div>`).join("");
+  document.getElementById("ctable").innerHTML =
+    `<tr><th>Country</th><th class="num">Forecast 2027</th><th class="num">Observed 2025</th></tr>` +
+    rows.map(r => `<tr><td>${r.name}</td><td class="num">${fmt(r.f)}</td><td class="num">${fmt(r.o)}</td></tr>`).join("");
+}
+
+document.getElementById("toptable").innerHTML =
+  `<tr><th>#</th><th>Country</th><th class="num">Latitude</th><th class="num">Longitude</th><th class="num">Chance</th><th class="num">Nearest mining</th></tr>` +
+  D.top.map((r, i) => `<tr><td>${i + 1}</td><td>${r.country}</td><td class="num">${r.lat.toFixed(3)}</td><td class="num">${r.lon.toFixed(3)}</td><td class="num">${pct(r.p)}</td><td class="num">${r.dist.toFixed(1)} km</td></tr>`).join("");
+
+document.getElementById("notes").innerHTML = [
+  "Detections come from <a href=\"https://amazonminingwatch.org\">Amazon Mining Watch</a> (Earth Genome, CC BY 4.0). They include legal and illegal mining, and some false positives. This page does not say which mining is illegal.",
+  `Detections from 2025 and 2026 are provisional: some will be removed when the annual data confirms or rejects them. The 2026 data covers only the first three quarters.`,
+  `The model (XGBoost) was trained on 2019–2024 features and new mining in 2020–2025. It uses new and past mining in and around each cell, how close the nearest and the most recent mining are, and distance to rivers.`,
+  `Back-test: trained up to 2023 and tested on new mining in 2025, it expected ${fmt(S.check_pred)} cells against ${fmt(S.check_obs)} observed, so totals may run about ${Math.round(100 * (S.check_pred / S.check_obs - 1))}% high. Brazil is the main source: its detections fell sharply in 2024–2025.`,
+  "Forecasting mining in never-mined places is hard: most of those cells ranked highest will still get none. Treat the top list as places to watch, not predictions of where mining will appear.",
+].map(t => `<li>${t}</li>`).join("");
+
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  view = b.dataset.view;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  draw(); bars();
+}));
+window.addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+draw(); bars();
+</script>
+</body>
+</html>
