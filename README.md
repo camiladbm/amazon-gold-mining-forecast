@@ -293,3 +293,8 @@ data/                        created by the scripts; not tracked in git
   mining and rivers are used.
 - **The bootstrap uses 100 draws.**
 - **2025 labels are provisional** (quarterly detections not yet confirmed).
+
+## License
+
+The code is released under the [MIT License](LICENSE). The Amazon Mining Watch data, and the results derived
+from it, remain under its own CC BY 4.0 terms; credit Earth Genome and the Pulitzer Center when you reuse them.
